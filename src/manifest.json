@@ -16,6 +16,7 @@
 	"background": {
 		"scripts": [
 			"settings.js",
+			"cookies.js",
 			"background.js",
 			"start.js"
 		]

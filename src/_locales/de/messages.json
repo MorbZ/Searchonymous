@@ -1,15 +1,15 @@
 {
 	"appDesc": {
-		"message": "Hindert Google daran, deine Suchanfragen zu verfolgen."
+		"message": "Hält deine Google-Suchen aus deinem Konto heraus."
 	},
 	"optionsHeader": {
 		"message": "Du kannst Searchonymous erlauben bestimmte Cookies an Google Suchanfragen zu senden, um deine Nutzererfahrung zu verbessern. Cookies, die deine Account-Informationen enthalten, werden von Searchonymous immer blockiert."
 	},
 	"preferencesCookieName": {
-		"message": "Sucheinstellungen Cookie"
+		"message": "Sucheinstellungen und KI-Chats"
 	},
 	"preferencesCookieDescription": {
-		"message": "Der \"NID\"-Cookie wird laut Googles [Datenschutzerklärung](https://policies.google.com/technologies/types?hl=de) nur dazu verwendet die Sucheinstellungen zu speichern. Da der Cookie jedoch eine eindeutige ID trägt, ist es für Google damit technisch möglich deine Suchen zu verfolgen. Wenn du deine Sucheinstellungen ändern möchtest, solltest du diesen Cookie erlauben."
+		"message": "Google speichert deine Sucheinstellungen und die Chats im KI-Modus unter einer zufälligen Kennung, auch wenn du nicht angemeldet bist. Searchonymous verwendet für deine Suchen eine eigene Kennung und sendet sie nie zusammen mit den Cookies deines Kontos. Solange die Kennung erhalten bleibt, ist es für Google technisch möglich, deine Suchen untereinander zu verbinden. Behalte sie, wenn du deine [Sucheinstellungen](https://www.google.com/preferences) ändern oder deine Chats später fortsetzen möchtest."
 	},
 	"consentCookieName": {
 		"message": "Einverständnis Cookie"
@@ -34,5 +34,11 @@
 	},
 	"optionsBlock": {
 		"message": "Blockieren"
+	},
+	"optionsKeep": {
+		"message": "Behalten"
+	},
+	"optionsForget": {
+		"message": "Beim Schließen des Browsers vergessen"
 	}
 }
