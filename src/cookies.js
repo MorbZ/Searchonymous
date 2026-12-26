@@ -98,6 +98,13 @@ class SearchCookies {
 		return true;
 	}
 
+	clear() {
+		this.jars = {};
+		this.session = Date.now();
+		this.failed = false;
+		this.save();
+	}
+
 	clearPrivate() {
 		for(let name of Object.keys(this.jars)) {
 			if(isPrivateJar(name)) {

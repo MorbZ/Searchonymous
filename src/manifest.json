@@ -30,6 +30,9 @@
 	"options_ui": {
 		"page": "options.html"
 	},
+	"optional_permissions": [
+		"browsingData"
+	],
 	"permissions": [
 		"webRequest",
 		"webRequestBlocking",

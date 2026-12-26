@@ -56,6 +56,12 @@ class SavedAnswers {
 		return i;
 	}
 
+	clear() {
+		this.list = [];
+		this.failed = false;
+		this.save();
+	}
+
 	// Undo removal
 	restore(entry, position) {
 		if(this.get(entry.id) === undefined) {

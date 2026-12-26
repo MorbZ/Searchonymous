@@ -275,6 +275,18 @@ describe('Search ID', () => {
 		assert.deepEqual(stored, {searchCookies: {jar: {}}});
 		assert.equal(request(null), 'NID=1');
 	});
+	it('Can be deleted', () => {
+		searchCookies.setPersistent(true);
+		response(['NID=1'+EXPIRES]);
+		searchCookies.clear();
+		assert.equal(request(null), null);
+		assert.deepEqual(stored.searchCookies, {});
+	});
+	it('Not saved from outdated responses', () => {
+		let details = search({responseHeaders: [{name: 'Set-Cookie', value: 'NID=1'+EXPIRES}]});
+		assert.deepEqual(searchonymous.filterResponse(details, searchCookies, true).responseHeaders, []);
+		assert.equal(request(null), null);
+	});
 	it('Private ID can be forgotten', () => {
 		response(['NID=1'+EXPIRES]);
 		response(['NID=2'+EXPIRES], {incognito: true});

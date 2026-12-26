@@ -82,5 +82,26 @@
 	},
 	"answersOpen": {
 		"message": "Open on Google"
+	},
+	"deleteTitle": {
+		"message": "Delete Anonymous Data"
+	},
+	"deleteDescription": {
+		"message": "Deletes the search ID together with your search settings, all saved AI answers and the data that search pages have stored in the browser (local storage). Google assigns a new ID afterwards. Open search pages go back to the homepage. Google Maps and other services on www.google.com also lose the data that they have stored in the browser. Firefox asks for a permission to clear the local storage."
+	},
+	"deleteButton": {
+		"message": "Delete…"
+	},
+	"deleteConfirm": {
+		"message": "Delete everything"
+	},
+	"deleteCancel": {
+		"message": "Cancel"
+	},
+	"deleteDone": {
+		"message": "Deleted"
+	},
+	"deletePartial": {
+		"message": "Deleted, except for the local storage. The permission is missing."
 	}
 }

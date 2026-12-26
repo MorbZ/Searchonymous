@@ -82,5 +82,26 @@
 	},
 	"answersOpen": {
 		"message": "Auf Google öffnen"
+	},
+	"deleteTitle": {
+		"message": "Anonyme Daten löschen"
+	},
+	"deleteDescription": {
+		"message": "Löscht die Such-Kennung samt Sucheinstellungen, alle gespeicherten KI-Antworten und die Daten, die Suchseiten im Browser abgelegt haben (Local Storage). Danach vergibt Google eine neue Kennung. Offene Suchseiten wechseln zur Startseite. Google Maps und andere Dienste unter www.google.com verlieren ihre im Browser abgelegten Daten ebenfalls. Firefox fragt nach einer Berechtigung, um den Local Storage zu leeren."
+	},
+	"deleteButton": {
+		"message": "Löschen …"
+	},
+	"deleteConfirm": {
+		"message": "Alles löschen"
+	},
+	"deleteCancel": {
+		"message": "Abbrechen"
+	},
+	"deleteDone": {
+		"message": "Gelöscht"
+	},
+	"deletePartial": {
+		"message": "Gelöscht, außer dem Local Storage. Die Berechtigung fehlt."
 	}
 }

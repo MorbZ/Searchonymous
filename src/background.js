@@ -13,7 +13,8 @@ function start() {
 	let loadedTabs = new Set(); // Tabs that have sent a request since the add-on was started
 	let leftTabs = new Map(); // Tabs with an outdated search page, see leaveSearches()
 	let anonymousTabs = new Set(); // Tabs that were loaded before the add-on has been turned off
-	let filtered = new Set(); // IDs of the requests that have been sent without the account cookies
+	let filtered = new Map(); // Requests that have been sent without the account cookies: ID => time
+	let deleted = 0; // Last time that all data was deleted
 
 	// Changes are applied one after another
 	let applying = Promise.resolve();
@@ -115,7 +116,7 @@ function start() {
 				applySettings();
 				break;
 			case 'chatChanged':
-				if(savesChats(sender.tab) && isSearchUrl(msg.answers.url)) {
+				if(savesChats(sender.tab) && isSearchUrl(msg.answers.url) && Date.now()-deleted > 3000) {
 					save(msg.answers);
 				}
 				break;
@@ -141,6 +142,18 @@ function start() {
 			case 'restoreAnswers':
 				savedAnswers.restore(msg.entry, msg.position);
 				break;
+			case 'deleteData':
+				// The open pages contain data that is connected with the previous ID
+				let isAnonymous = (tab) => enabled || anonymousTabs.has(tab.id);
+				leaveSearches(isAnonymous, (tab) => chrome.tabs.update(tab.id, {
+					url: 'https://www.'+(getGoogleSite(tab.url) || 'google.com')+'/',
+				}), () => {
+					deleted = Date.now();
+					searchCookies.clear();
+					savedAnswers.clear();
+					clearLocalStorage(sendResponse);
+				});
+				return true;
 		}
 	});
 
@@ -172,13 +185,14 @@ function start() {
 			filtered.delete(details.requestId);
 			return;
 		}
-		filtered.add(details.requestId);
+		filtered.set(details.requestId, Date.now());
 		return filterRequest(details, whitelist, searchCookies);
 	};
 	let onResponse = (details) => {
 		// The add-on may have been turned on or off since the request was sent
 		if(filtered.has(details.requestId)) {
-			return filterResponse(details, searchCookies);
+			let isOutdated = filtered.get(details.requestId) <= deleted;
+			return filterResponse(details, searchCookies, isOutdated);
 		}
 	};
 
@@ -240,6 +254,27 @@ function getExtraInfoSpec(headers, options) {
 	return extraInfoSpec;
 }
 
+// Delete the data that search pages have saved in the browser. Requires an optional permission. The
+// callback receives whether the data has been deleted.
+function clearLocalStorage(callback) {
+	if(!chrome.browsingData) {
+		callback(false);
+		return;
+	}
+	let hosts = [];
+	for(let permission of chrome.runtime.getManifest().permissions) {
+		let m = /^\*:\/\/\*\.(google\..*)\/\*$/.exec(permission);
+		if(m !== null) {
+			for(let subdomain of ['', 'www.', 'images.', 'lens.', 'news.', 'books.', 'scholar.']) {
+				hosts.push(subdomain+m[1]);
+			}
+		}
+	}
+	chrome.browsingData.remove({hostnames: hosts}, {localStorage: true}, () => {
+		callback(!chrome.runtime.lastError);
+	});
+}
+
 /* Requests */
 // Replace the cookies of the browser with the cookies for searches
 function filterRequest(details, whitelist, searchCookies) {
@@ -277,13 +312,13 @@ function filterRequest(details, whitelist, searchCookies) {
 	};
 }
 
-// Keep the search ID away from the cookies of the browser
-function filterResponse(details, searchCookies) {
+// Keep the search ID away from the cookies of the browser. It's not saved if the response is outdated.
+function filterResponse(details, searchCookies, isOutdated = false) {
 	if(!isSearchRequest(details)) {
 		return;
 	}
 
-	let jar = getJar(details);
+	let jar = isOutdated ? null : getJar(details);
 	let headers = [];
 	let changed = false;
 	for(let header of details.responseHeaders) {
