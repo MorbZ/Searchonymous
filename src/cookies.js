@@ -20,13 +20,15 @@ class SearchCookies {
 		// Jar name => {cookie name => {value, expires}}
 		this.jars = {};
 		this.persistent = false;
+		this.session = Date.now(); // Changes whenever the cookies are lost
 		this.failed = false; // Whether the stored cookies couldn't be read
 	}
 
 	// Load the cookies that have been kept from the last session
 	load(callback) {
-		chrome.storage.local.get('searchCookies', (items) => {
+		chrome.storage.local.get(['searchCookies', 'searchSession'], (items) => {
 			this.failed = !items;
+			this.session = items && items.searchSession || this.session;
 			this.jars = Object.assign({}, items && items.searchCookies, this.jars);
 			callback();
 		});
@@ -43,7 +45,7 @@ class SearchCookies {
 			return; // Don't overwrite the stored cookies
 		}
 		if(!this.persistent) {
-			chrome.storage.local.remove('searchCookies');
+			chrome.storage.local.remove(['searchCookies', 'searchSession']);
 			return;
 		}
 
@@ -54,7 +56,7 @@ class SearchCookies {
 				jars[name] = this.jars[name];
 			}
 		}
-		chrome.storage.local.set({searchCookies: jars});
+		chrome.storage.local.set({searchCookies: jars, searchSession: this.session});
 	}
 
 	// Returns whether a cookie is kept here and must not be taken from the browser

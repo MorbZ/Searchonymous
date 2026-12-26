@@ -8,6 +8,7 @@ function start() {
 	let enabled = true;
 	let whitelist = [];
 	let searchCookies = new SearchCookies();
+	let savedAnswers = new SavedAnswers();
 	let ready = false;
 	let loadedTabs = new Set(); // Tabs that have sent a request since the add-on was started
 	let leftTabs = new Map(); // Tabs with an outdated search page, see leaveSearches()
@@ -28,6 +29,7 @@ function start() {
 					searchCookies.setPersistent(settings.get('allowNid').value == 1);
 				}
 				resolve();
+				chrome.tabs.query({}, (tabs) => tabs.forEach(watchTab));
 			};
 			if(!ready || enabled == settings.enabled) {
 				apply();
@@ -53,7 +55,7 @@ function start() {
 		return applying;
 	};
 	let loaded = new Promise((resolve) => {
-		searchCookies.load(resolve);
+		searchCookies.load(() => savedAnswers.load(resolve));
 	}).then(applySettings).then(() => {
 		ready = true;
 	});
@@ -81,9 +83,18 @@ function start() {
 			}
 		}, 3000);
 	};
-	chrome.tabs.onUpdated.addListener((id, change) => {
+
+	// Chats are saved automatically if the search ID is kept, but never in private windows
+	let savesChats = (tab) => enabled && searchCookies.persistent && !tab.incognito;
+	let watchTab = (tab) => {
+		if(savesChats(tab) && tab.url !== undefined && isSearchUrl(tab.url)) {
+			runInTab(tab.id, {file: 'page.js'}, () => runInTab(tab.id, {code: 'watchChat();'}));
+		}
+	};
+	chrome.tabs.onUpdated.addListener((id, change, tab) => {
 		if(change.status == 'complete') {
 			onTabComplete(id);
+			watchTab(tab);
 		}
 	});
 
@@ -92,10 +103,44 @@ function start() {
 		leaveSearches((tab) => enabled && !tab.discarded && !loadedTabs.has(tab.id), (tab) => chrome.tabs.reload(tab.id));
 	});
 
-	// Listen for changed settings
-	chrome.runtime.onMessage.addListener((msg) => {
-		if(msg.action !== undefined && msg.action == 'settingsChanged') {
-			applySettings();
+	// A chat can only be continued with the same search ID
+	let save = (answers) => {
+		savedAnswers.update(Object.assign({session: enabled ? searchCookies.session : null}, answers));
+	};
+
+	// Listen for messages from the pages of the add-on and from the search page
+	chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+		switch(msg.action) {
+			case 'settingsChanged':
+				applySettings();
+				break;
+			case 'chatChanged':
+				if(savesChats(sender.tab) && isSearchUrl(msg.answers.url)) {
+					save(msg.answers);
+				}
+				break;
+			case 'getAnswers':
+				loaded.then(() => sendResponse(savedAnswers.list));
+				return true; // Keep channel open for response
+			case 'getAnswer':
+				loaded.then(() => {
+					let entry = savedAnswers.get(msg.id);
+					sendResponse({
+						entry: entry,
+						canContinue: enabled && entry !== undefined && entry.chat && entry.session === searchCookies.session,
+					});
+				});
+				return true;
+			case 'saveAnswers':
+				save(msg.answers);
+				sendResponse(savedAnswers.list);
+				break;
+			case 'removeAnswers':
+				sendResponse(savedAnswers.remove(msg.id));
+				break;
+			case 'restoreAnswers':
+				savedAnswers.restore(msg.entry, msg.position);
+				break;
 		}
 	});
 
@@ -176,6 +221,15 @@ function start() {
 		});
 	});
 };
+
+// Run a script in a tab. The callback is not called if the tab doesn't allow scripts.
+function runInTab(id, script, callback = () => {}) {
+	chrome.tabs.executeScript(id, script, (results) => {
+		if(!chrome.runtime.lastError) {
+			callback(results && results[0]);
+		}
+	});
+}
 
 // For Chrome we have to use "extraHeaders" to get the cookie headers
 function getExtraInfoSpec(headers, options) {

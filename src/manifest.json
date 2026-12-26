@@ -17,6 +17,7 @@
 		"scripts": [
 			"settings.js",
 			"cookies.js",
+			"answers.js",
 			"background.js",
 			"start.js"
 		]

@@ -4,6 +4,8 @@ Wenn das Add-on aktiv ist, scheint es Google, dass du während der Suche von dei
 
 Google speichert Sucheinstellungen und Chats im KI-Modus unter einer zufälligen Kennung, auch wenn du nicht angemeldet bist. Searchonymous verwendet für deine Suchen eine eigene Kennung und sendet sie nie zusammen mit den Cookies deines Kontos. Solange die Kennung besteht, kann Google deine Suchen miteinander verbinden. Standardmäßig wird sie beim Schließen des Browsers vergessen. Wenn du deine Sucheinstellungen behalten und deine KI-Chats später fortsetzen möchtest, wähle in den Add-on-Einstellungen unter "Sucheinstellungen und KI-Chats" die Option "Behalten".
 
+Wenn die Kennung behalten wird, werden Chats im KI-Modus auch auf deinem Computer gespeichert. Du kannst sie über den Button in der Symbolleiste öffnen, auch ohne Verbindung zu Google, und von dort fortsetzen. KI-Übersichten lassen sich über denselben Button speichern. In privaten Fenstern wird nichts gespeichert.
+
 Wenn Google dein Konto kennen muss, z.B. um dessen Einstellungen zu ändern, kannst du Searchonymous über den Button in der Symbolleiste ausschalten.
 
 Bitte beachte, dass es andere Möglichkeiten des Trackings gibt, gegen die dich dieses Add-on nicht schützen kann, wie z.B. die Verwendung der IP-Adresse oder des Browser-Fingerabdrucks.

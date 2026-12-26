@@ -52,5 +52,35 @@
 	},
 	"badgeDisabled": {
 		"message": "AUS"
+	},
+	"popupKeep": {
+		"message": "Einstellungen und KI-Chats merken"
+	},
+	"popupAnswers": {
+		"message": "Gespeicherte KI-Antworten"
+	},
+	"popupNoAnswers": {
+		"message": "Noch nichts gespeichert"
+	},
+	"popupSaveAnswer": {
+		"message": "Diese KI-Antwort speichern"
+	},
+	"popupSaveChat": {
+		"message": "Diesen KI-Chat speichern"
+	},
+	"answersDelete": {
+		"message": "Löschen"
+	},
+	"answersDeleted": {
+		"message": "Gelöscht"
+	},
+	"answersUndo": {
+		"message": "Rückgängig"
+	},
+	"answersContinue": {
+		"message": "Chat auf Google fortsetzen"
+	},
+	"answersOpen": {
+		"message": "Auf Google öffnen"
 	}
 }

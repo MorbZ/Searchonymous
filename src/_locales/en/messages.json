@@ -52,5 +52,35 @@
 	},
 	"badgeDisabled": {
 		"message": "OFF"
+	},
+	"popupKeep": {
+		"message": "Remember settings and AI chats"
+	},
+	"popupAnswers": {
+		"message": "Saved AI answers"
+	},
+	"popupNoAnswers": {
+		"message": "Nothing saved yet"
+	},
+	"popupSaveAnswer": {
+		"message": "Save this AI answer"
+	},
+	"popupSaveChat": {
+		"message": "Save this AI chat"
+	},
+	"answersDelete": {
+		"message": "Delete"
+	},
+	"answersDeleted": {
+		"message": "Deleted"
+	},
+	"answersUndo": {
+		"message": "Undo"
+	},
+	"answersContinue": {
+		"message": "Continue chat on Google"
+	},
+	"answersOpen": {
+		"message": "Open on Google"
 	}
 }

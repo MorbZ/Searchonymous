@@ -4,6 +4,7 @@ let assert = require('assert');
 let searchonymous = require('../src/background.js');
 let SearchCookies = require('../src/cookies.js').SearchCookies;
 let Settings = require('../src/settings.js').Settings;
+let SavedAnswers = require('../src/answers.js').SavedAnswers;
 
 describe('Whitelist Cookie', () => {
 	let tests = [
@@ -62,7 +63,7 @@ describe('Search ID', () => {
 		global.chrome = {storage: {local: {
 			get: (key, callback) => callback(JSON.parse(JSON.stringify(stored))),
 			set: (items) => Object.assign(stored, JSON.parse(JSON.stringify(items))),
-			remove: (key) => delete stored[key],
+			remove: (keys) => [].concat(keys).forEach((key) => delete stored[key]),
 		}}};
 		searchCookies = new SearchCookies();
 	});
@@ -251,6 +252,20 @@ describe('Search ID', () => {
 		assert.deepEqual(stored, {});
 		assert.equal(request(null), 'NID=1');
 	});
+	it('Session changes if the ID is lost', () => {
+		let restart = (now) => {
+			let session = searchCookies.session;
+			searchCookies = new SearchCookies();
+			searchCookies.session = now;
+			searchCookies.load(() => {});
+			return searchCookies.session === session;
+		};
+		assert.equal(restart(1), false);
+		searchCookies.setPersistent(true);
+		assert.equal(restart(2), true);
+		searchCookies.setPersistent(false);
+		assert.equal(restart(3), false);
+	});
 	it('Not overwritten if it can\'t be read', () => {
 		stored = {searchCookies: {jar: {}}};
 		chrome.storage.local.get = (key, callback) => callback(undefined);
@@ -267,6 +282,68 @@ describe('Search ID', () => {
 		searchCookies.clearPrivate();
 		assert.equal(request(null, {incognito: true}), null);
 		assert.equal(request(null), 'NID=1');
+	});
+});
+
+describe('Saved AI answers', () => {
+	let saved;
+	beforeEach(() => {
+		global.chrome = {storage: {local: {set: () => {}}}};
+		saved = new SavedAnswers();
+	});
+	afterEach(() => {
+		delete global.chrome;
+	});
+
+	let turns = (str) => str.split(' ').filter((s) => s != '').map((s) => {
+		// "A1" => Question "A", answer "A1"
+		return {question: s[0].replace('-', ''), blocks: [['p', s]]};
+	});
+	let update = (id, str, now, url = '') => saved.update({id: id, url: url, title: str, turns: turns(str)}, now);
+	let texts = (id) => saved.get(id).turns.map((turn) => turn.blocks[0][1]).join(' ');
+
+	for(let [name, before, after, expected] of [
+		['New question', 'A1', 'A1 B1', 'A1 B1'],
+		['Answer completed', 'A1 B1', 'A1 B2', 'A1 B2'],
+		['Not completely loaded', 'A1 B1 C1', 'A1', 'A1 B1 C1'],
+		['Only last questions loaded', 'A1 B1 C1', 'B1 C1 D1', 'A1 B1 C1 D1'],
+		['Same question twice', 'A1 B1 A2', 'A1 B1 A2 C1', 'A1 B1 A2 C1'],
+		['Question changed', 'A1 B1', 'A1 C1', 'A1 C1'],
+		['No common question', 'A1 B1', 'C1 D1', 'A1 B1 C1 D1'],
+		['Questions not readable', 'A1 -x -y', '-y -z', 'A1 -x -y -z'],
+		['Answer completed, not readable', '-x', '-xy', '-xy'],
+	]) {
+		it(name, () => {
+			update('1', before, 1);
+			update('1', after, 2);
+			assert.equal(texts('1'), expected);
+			assert.equal(saved.list.length, 1);
+		});
+	}
+	it('Latest entry first', () => {
+		update('1', 'A1', 1);
+		update('2', 'B1', 2);
+		assert.deepEqual(saved.list.map((entry) => entry.id), ['2', '1']);
+
+		// Just opened again
+		update('1', 'A1', 3, 'new');
+		assert.deepEqual(saved.list.map((entry) => entry.id), ['2', '1']);
+		assert.equal(saved.get('1').time, 1);
+		assert.equal(saved.get('1').url, 'new');
+
+		update('1', 'A1 C1', 4);
+		assert.deepEqual(saved.list.map((entry) => entry.id), ['1', '2']);
+		assert.equal(saved.get('1').title, 'A1');
+	});
+	it('Delete and undo', () => {
+		update('1', 'A1', 1);
+		update('2', 'B1', 2);
+		let entry = saved.get('1');
+		assert.equal(saved.remove('3'), -1);
+		let position = saved.remove('1');
+		assert.equal(saved.get('1'), undefined);
+		saved.restore(entry, position);
+		assert.deepEqual(saved.list.map((entry) => entry.id), ['2', '1']);
 	});
 });
 
