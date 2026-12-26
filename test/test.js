@@ -177,6 +177,46 @@ describe('Google search URL', () => {
 			false,
 		],
 		[
+			'Result',
+			'https://www.google.com/goto?url=CAESiwEBxCJF10wJzOlojn55X4NiU',
+			true,
+		],
+		[
+			'Result',
+			'https://www.google.com/url?sa=t&url=https://example.com/',
+			true,
+		],
+		[
+			'Ad',
+			'https://www.google.com/aclk?sa=l&ai=123',
+			true,
+		],
+		[
+			'Result False',
+			'https://www.google.com/gototest?url=123',
+			false,
+		],
+		[
+			'AI Mode',
+			'https://google.com/ai',
+			true,
+		],
+		[
+			'AI Mode',
+			'https://www.google.com/aimode',
+			true,
+		],
+		[
+			'Images Home',
+			'https://www.google.com/imghp?hl=en',
+			true,
+		],
+		[
+			'Lens',
+			'https://lens.google.com/uploadbyurl?url=https://example.com/image.png',
+			true,
+		],
+		[
 			'Account',
 			'https://myaccount.google.com/?pli=1',
 			false,

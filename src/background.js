@@ -130,6 +130,7 @@ function isSearchUrl(url) {
 		'video',
 		'books',
 		'scholar',
+		'lens',
 	].includes(c.subdomain)) {
 		return false;
 	}
@@ -145,11 +146,17 @@ function isSearchUrl(url) {
 	if([
 		'', // Homepage
 		'webhp', // Homepage
+		'imghp', // Images homepage
+		'ai', // Redirects to AI Mode
+		'aimode', // Redirects to AI Mode
 		'preferences', // Block for search settings to not get influenced by account settings
 		'setprefs',
 		'complete', // Autocomplete
 		'gen_204', // Tracker, sends ei
 		'client_204', // Tracker, sends ei
+		'goto', // Redirects to a search result
+		'url', // Redirects to a search result
+		'aclk', // Redirects to an ad
 	].includes(firstComp)) {
 		return true;
 	}
@@ -169,6 +176,11 @@ function isSearchUrl(url) {
 		].includes(lastComp)) {
 			return true;
 		}
+	}
+
+	// Google Lens, redirects to the results of an image search
+	if(c.subdomain == 'lens') {
+		return true;
 	}
 
 	// Google News
