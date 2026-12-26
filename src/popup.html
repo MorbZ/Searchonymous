@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <link rel="stylesheet" href="common.css" type="text/css"/>
+        <link rel="stylesheet" href="popup.css" type="text/css"/>
+    </head>
+    <body>
+        <label class="row">
+            <span id="enabledLabel"></span>
+            <input type="checkbox" class="switch" id="enabled">
+        </label>
+        <p class="hint" id="disabledHint" hidden></p>
+        <label class="row">
+            <span id="keepLabel"></span>
+            <input type="checkbox" class="switch" id="keep">
+        </label>
+        <section>
+            <button id="save" hidden></button>
+            <h1 id="answersLabel"></h1>
+            <p class="hint" id="noAnswers" hidden></p>
+            <ul id="answers"></ul>
+        </section>
+        <footer>
+            <a href="#" id="options"></a>
+        </footer>
+
+        <script src="settings.js"></script>
+        <script src="background.js"></script>
+        <script src="popup.js"></script>
+    </body>
+</html>

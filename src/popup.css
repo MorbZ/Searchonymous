@@ -1,0 +1,127 @@
+body {
+	font: menu;
+	font-size: 14px;
+	width: 320px;
+	margin: 0;
+	padding: 8px 0;
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 8px 16px;
+}
+
+.hint {
+	margin: 0;
+	padding: 0 16px 8px;
+	font-size: 12px;
+	opacity: 0.7;
+}
+
+section {
+	margin-top: 8px;
+	padding-top: 8px;
+	border-top: 1px solid rgba(128, 128, 128, 0.3);
+}
+
+#save {
+	display: block;
+	width: calc(100% - 32px);
+	margin: 8px 16px;
+}
+
+h1 {
+	margin: 0;
+	padding: 8px 16px;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+ul {
+	max-height: 280px;
+	margin: 0;
+	padding: 0;
+	overflow-y: auto;
+	list-style: none;
+}
+
+li {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 12px 6px 16px;
+}
+
+li:hover {
+	background: rgba(128, 128, 128, 0.15);
+}
+
+li > a, li > span {
+	flex: 1;
+	min-width: 0;
+	color: inherit;
+	text-decoration: none;
+}
+
+li strong, li small {
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+li strong {
+	font-weight: normal;
+}
+
+li small {
+	opacity: 0.7;
+}
+
+footer {
+	margin-top: 8px;
+	padding: 12px 16px 4px;
+	border-top: 1px solid rgba(128, 128, 128, 0.3);
+}
+
+input.switch {
+	appearance: none;
+	flex: none;
+	position: relative;
+	width: 32px;
+	height: 18px;
+	margin: 0;
+	border-radius: 9px;
+	background: #8f8f9d;
+}
+
+input.switch::before {
+	content: "";
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 12px;
+	height: 12px;
+	border-radius: 6px;
+	background: #fff;
+}
+
+input.switch:checked {
+	background: var(--accent);
+}
+
+input.switch:checked::before {
+	left: 17px;
+}
+
+input.switch:focus-visible {
+	outline: 2px solid AccentColor;
+	outline-offset: 2px;
+}
+
+input.switch:disabled {
+	opacity: 0.4;
+}

@@ -1,7 +1,11 @@
-Searchonymous hilft dir, deine Google-Suchen privat zu halten: Wenn installiert, werden bei der Suche keine Tracking-Cookies an Google gesendet. Auf diese Weise kann Google keine Suchanfragen mit deinem Konto verbinden oder einen Suchverlauf erstellen. Außerdem erhälst du keine individuellen Suchergebnisse.
+Searchonymous hilft dir, deine Google-Suchen privat zu halten: Wenn installiert, werden bei der Suche keine Konto-Cookies an Google gesendet. Auf diese Weise kann Google die Suchanfragen nicht im Verlauf deines Kontos speichern. Außerdem erhältst du keine individuellen Suchergebnisse.
 
 Wenn das Add-on aktiv ist, scheint es Google, dass du während der Suche von deinem Google-Account abgemeldet bist (siehe den "Anmelden"-Button oben rechts). Du bleibst jedoch bei anderen Google-Diensten wie Youtube oder Google Mail angemeldet.
 
-Wenn du die Google Sucheinstellungen ändern möchtest, stelle sicher, dass in den Add-On-Einstellungen der "Sucheinstellungen Cookie" erlaubt ist. Standardmäßig wird dieser Cookie blockiert, wodurch Änderungen an deinen Sucheinstellungen verworfen werden.
+Google speichert Sucheinstellungen und Chats im KI-Modus unter einer zufälligen Kennung, auch wenn du nicht angemeldet bist. Searchonymous verwendet für deine Suchen eine eigene Kennung und sendet sie nie zusammen mit den Cookies deines Kontos. Solange die Kennung besteht, kann Google deine Suchen miteinander verbinden. Standardmäßig wird sie beim Schließen des Browsers vergessen. Wenn du deine Sucheinstellungen behalten und deine KI-Chats später fortsetzen möchtest, wähle in den Add-on-Einstellungen unter "Sucheinstellungen und KI-Chats" die Option "Behalten".
+
+Wenn die Kennung behalten wird, werden Chats im KI-Modus auch auf deinem Computer gespeichert. Du kannst sie über den Button in der Symbolleiste öffnen, auch ohne Verbindung zu Google, und von dort fortsetzen. KI-Übersichten lassen sich über denselben Button speichern. In privaten Fenstern wird nichts gespeichert.
+
+Wenn Google dein Konto kennen muss, z.B. um dessen Einstellungen zu ändern, kannst du Searchonymous über den Button in der Symbolleiste ausschalten.
 
 Bitte beachte, dass es andere Möglichkeiten des Trackings gibt, gegen die dich dieses Add-on nicht schützen kann, wie z.B. die Verwendung der IP-Adresse oder des Browser-Fingerabdrucks.

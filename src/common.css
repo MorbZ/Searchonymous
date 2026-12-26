@@ -1,0 +1,47 @@
+:root {
+	color-scheme: light dark;
+	--accent: #a911b5;
+}
+
+[hidden] {
+	display: none !important;
+}
+
+button {
+	padding: 8px 16px;
+	border: none;
+	border-radius: 4px;
+	background: var(--accent);
+	color: #fff;
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+button.link {
+	padding: 4px;
+	background: none;
+	color: LinkText;
+	font-weight: normal;
+}
+
+button.delete {
+	flex: none;
+	width: 28px;
+	height: 28px;
+	padding: 6px;
+	background: none;
+}
+
+button.delete::before {
+	content: "";
+	display: block;
+	width: 16px;
+	height: 16px;
+	background: CanvasText;
+	mask: url(delete.svg);
+}
+
+button.delete:hover {
+	background: rgba(128, 128, 128, 0.25);
+}

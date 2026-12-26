@@ -11,6 +11,7 @@ function ready(fn) {
 ready(() => {
 	localize();
 	initOptions();
+	initDelete();
 });
 
 function initOptions() {
@@ -54,8 +55,8 @@ function initOptions() {
 
 			// Radio buttons
 			for(let button of [
-				[1, 'allow', 'optionsAllow'],
-				[0, 'block', 'optionsBlock'],
+				[1, 'allow', cookie.separate ? 'optionsKeep' : 'optionsAllow'],
+				[0, 'block', cookie.separate ? 'optionsForget' : 'optionsBlock'],
 			]) {
 				// Label
 				let label = document.createElement('label');
@@ -83,11 +84,43 @@ function initOptions() {
 	});
 }
 
+/* Delete data */
+function initDelete() {
+	let button = document.querySelector('#delete');
+	let cancel = document.querySelector('#deleteCancel');
+	let status = document.querySelector('#deleteStatus');
+	let setConfirm = (confirm) => {
+		button.textContent = chrome.i18n.getMessage(confirm ? 'deleteConfirm' : 'deleteButton');
+		cancel.hidden = !confirm;
+	};
+	setConfirm(false);
+
+	cancel.addEventListener('click', () => setConfirm(false));
+	button.addEventListener('click', () => {
+		status.textContent = '';
+		if(cancel.hidden) {
+			setConfirm(true);
+			return;
+		}
+		setConfirm(false);
+
+		// Has to be requested directly in the event handler
+		chrome.permissions.request({permissions: ['browsingData']}, () => {
+			chrome.runtime.sendMessage({action: 'deleteData'}, (complete) => {
+				status.textContent = chrome.i18n.getMessage(complete ? 'deleteDone' : 'deletePartial');
+			});
+		});
+	});
+}
+
 /* Localization */
 function localize() {
 	for(let loc of [
 		// [selector, message name]
 		['p.header', 'optionsHeader'],
+		['#deleteTitle', 'deleteTitle'],
+		['#deleteDescription', 'deleteDescription'],
+		['#deleteCancel', 'deleteCancel'],
 	]) {
 		// Apply locale messages to elements
 		for(let elem of document.querySelectorAll(loc[0])) {

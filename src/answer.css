@@ -1,0 +1,47 @@
+body {
+	max-width: 720px;
+	margin: 0 auto;
+	padding: 24px;
+	font: 16px/1.5 sans-serif;
+}
+
+header {
+	display: flex;
+	justify-content: space-between;
+	gap: 16px;
+	padding-bottom: 16px;
+	border-bottom: 1px solid rgba(128, 128, 128, 0.3);
+}
+
+time {
+	opacity: 0.7;
+}
+
+h1 {
+	width: fit-content;
+	margin: 32px 0 16px auto;
+	padding: 8px 16px;
+	border-radius: 16px;
+	background: rgba(128, 128, 128, 0.2);
+	font-size: 16px;
+	font-weight: normal;
+}
+
+h2 {
+	margin: 24px 0 8px;
+	font-size: 18px;
+}
+
+p, ul, table {
+	margin: 8px 0;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+td {
+	padding: 6px 16px 6px 0;
+	border-bottom: 1px solid rgba(128, 128, 128, 0.3);
+	vertical-align: top;
+}
