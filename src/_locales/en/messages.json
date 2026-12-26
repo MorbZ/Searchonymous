@@ -1,15 +1,15 @@
 {
 	"appDesc": {
-		"message": "Prevents Google from tracking your searches."
+		"message": "Keeps your Google searches out of your account."
 	},
 	"optionsHeader": {
 		"message": "You may allow Searchonymous to send specific cookies to Google searches in order to improve your user experience. Cookies that carry your account information will always be blocked by Searchonymous."
 	},
 	"preferencesCookieName": {
-		"message": "Search Preferences Cookie"
+		"message": "Search Settings and AI Chats"
 	},
 	"preferencesCookieDescription": {
-		"message": "The \"NID\"-cookie is according to Google's [privacy policy](https://policies.google.com/technologies/types) only used to store your search preferences. However as it carries a unique ID it is technically possible for Google to track your searches. You may want to allow this cookie if you change your search settings."
+		"message": "Google saves your search settings and the chats in AI Mode under a random ID, even if you're not signed in. Searchonymous uses a separate ID for your searches and never sends it together with your account cookies. As long as the ID is kept, it is technically possible for Google to connect your searches with each other. Keep it if you want to change your [search settings](https://www.google.com/preferences) or continue your chats later."
 	},
 	"consentCookieName": {
 		"message": "Consent Cookie"
@@ -34,5 +34,11 @@
 	},
 	"optionsBlock": {
 		"message": "Block"
+	},
+	"optionsKeep": {
+		"message": "Keep"
+	},
+	"optionsForget": {
+		"message": "Forget when the browser is closed"
 	}
 }

@@ -3,13 +3,15 @@
 // Persistant storage of user settings
 class Settings {
 	constructor() {
+		this.failed = false; // Whether the stored values couldn't be read
 		this.s = new Map([
 			[
 				'allowNid',
 				{
 					locale: 'preferencesCookie',
-					name: 'NID',
+					name: 'NID, __Secure-ENID, AEC',
 					value: 0,
+					separate: true, // Not taken from the cookies of the browser, see cookies.js
 				},
 			],
 			[
@@ -74,11 +76,16 @@ class Settings {
 	// Load the settings. Setting values are available after callback is called.
 	load(callback) {
 		chrome.storage.sync.get(null, (items) => {
+			if(!items) {
+				// The storage can't be read. Use the default values but don't overwrite the stored ones.
+				this.failed = true;
+				items = {};
+			}
 			for(let [name, cookie] of this.s) {
 				if(items[name] !== undefined) {
 					// Use value that has already been stored
 					this.set(name, items[name]);
-				} else {
+				} else if(!this.failed) {
 					// Initialize default value on storage
 					this.setStorage(name, cookie.value);
 				}
@@ -86,4 +93,9 @@ class Settings {
 			callback();
 		});
 	}
+}
+
+// Make functions available for tests
+if(typeof(module) !== 'undefined') {
+	module.exports.Settings = Settings;
 }

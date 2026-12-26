@@ -54,8 +54,8 @@ function initOptions() {
 
 			// Radio buttons
 			for(let button of [
-				[1, 'allow', 'optionsAllow'],
-				[0, 'block', 'optionsBlock'],
+				[1, 'allow', cookie.separate ? 'optionsKeep' : 'optionsAllow'],
+				[0, 'block', cookie.separate ? 'optionsForget' : 'optionsBlock'],
 			]) {
 				// Label
 				let label = document.createElement('label');
