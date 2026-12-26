@@ -40,5 +40,17 @@
 	},
 	"optionsForget": {
 		"message": "Forget when the browser is closed"
+	},
+	"popupEnabled": {
+		"message": "Search anonymously"
+	},
+	"popupDisabledHint": {
+		"message": "Google adds searches to the account you're signed in with."
+	},
+	"popupOptions": {
+		"message": "Settings"
+	},
+	"badgeDisabled": {
+		"message": "OFF"
 	}
 }

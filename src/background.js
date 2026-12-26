@@ -5,31 +5,64 @@
 const REQUIRED_COOKIES = ['SG_SS'];
 
 function start() {
+	let enabled = true;
 	let whitelist = [];
 	let searchCookies = new SearchCookies();
 	let ready = false;
 	let loadedTabs = new Set(); // Tabs that have sent a request since the add-on was started
 	let leftTabs = new Map(); // Tabs with an outdated search page, see leaveSearches()
+	let anonymousTabs = new Set(); // Tabs that were loaded before the add-on has been turned off
+	let filtered = new Set(); // IDs of the requests that have been sent without the account cookies
 
-	let applySettings = (callback = () => {}) => {
-		getSettings((settings) => {
-			whitelist = getWhitelist(settings);
-			if(!settings.failed) {
-				searchCookies.setPersistent(settings.get('allowNid').value == 1);
+	// Changes are applied one after another
+	let applying = Promise.resolve();
+	let applySettings = () => {
+		applying = applying.then(() => new Promise((resolve) => getSettings((settings) => {
+			let apply = () => {
+				enabled = settings.enabled;
+				chrome.browserAction.setBadgeText({
+					text: enabled ? '' : chrome.i18n.getMessage('badgeDisabled'),
+				});
+				whitelist = getWhitelist(settings);
+				if(!settings.failed) {
+					searchCookies.setPersistent(settings.get('allowNid').value == 1);
+				}
+				resolve();
+			};
+			if(!ready || enabled == settings.enabled) {
+				apply();
+			} else if(settings.enabled) {
+				// Go on without the account
+				let isOutdated = (tab) => !tab.discarded && !anonymousTabs.has(tab.id);
+				leaveSearches(isOutdated, (tab) => chrome.tabs.reload(tab.id), apply);
+			} else {
+				chrome.tabs.query({active: true, lastFocusedWindow: true}, (activeTabs) => {
+					// Only repeat the current search with the account, the other tabs stay anonymous
+					let isActive = (tab) => activeTabs.some((activeTab) => activeTab.id == tab.id);
+					leaveSearches((tab) => !tab.discarded, (tab) => {
+						if(isActive(tab)) {
+							chrome.tabs.reload(tab.id);
+						} else {
+							leftTabs.delete(tab.id);
+							anonymousTabs.add(tab.id);
+						}
+					}, apply);
+				});
 			}
-			callback();
-		});
+		})));
+		return applying;
 	};
 	let loaded = new Promise((resolve) => {
-		searchCookies.load(() => applySettings(resolve));
-	}).then(() => {
+		searchCookies.load(resolve);
+	}).then(applySettings).then(() => {
 		ready = true;
 	});
 
 	// Open search pages must not go on with other cookies than they were loaded with. Otherwise Google
 	// could connect the account with the search ID.
-	let leaveSearches = (filter, leave) => {
+	let leaveSearches = (filter, leave, callback = () => {}) => {
 		chrome.tabs.query({}, (tabs) => {
+			callback();
 			for(let tab of tabs) {
 				if(tab.url !== undefined && isSearchUrl(tab.url) && filter(tab)) {
 					leftTabs.set(tab.id, {isNextRequested: false});
@@ -56,7 +89,7 @@ function start() {
 
 	// Pages that were loaded before the add-on, e.g. because it has just been installed
 	loaded.then(() => {
-		leaveSearches((tab) => !tab.discarded && !loadedTabs.has(tab.id), (tab) => chrome.tabs.reload(tab.id));
+		leaveSearches((tab) => enabled && !tab.discarded && !loadedTabs.has(tab.id), (tab) => chrome.tabs.reload(tab.id));
 	});
 
 	// Listen for changed settings
@@ -71,12 +104,14 @@ function start() {
 	let whenReady = (handler) => (details) => {
 		return ready ? handler(details) : loaded.then(() => handler(details));
 	};
-
 	let onRequest = (details) => {
 		if(details.type == 'main_frame') {
 			loadedTabs.add(details.tabId);
 			if(leftTabs.has(details.tabId)) {
 				leftTabs.get(details.tabId).isNextRequested = true;
+			}
+			if(anonymousTabs.delete(details.tabId)) {
+				leftTabs.set(details.tabId, {isNextRequested: true});
 			}
 		} else if(leftTabs.size > 0 && isSearchRequest(details)) {
 			// The outdated page may still send statistics while the next one is loading, sometimes
@@ -87,7 +122,19 @@ function start() {
 				return {cancel: true};
 			}
 		}
+
+		if(!enabled && !anonymousTabs.has(details.tabId)) {
+			filtered.delete(details.requestId);
+			return;
+		}
+		filtered.add(details.requestId);
 		return filterRequest(details, whitelist, searchCookies);
+	};
+	let onResponse = (details) => {
+		// The add-on may have been turned on or off since the request was sent
+		if(filtered.has(details.requestId)) {
+			return filterResponse(details, searchCookies);
+		}
 	};
 
 	chrome.webRequest.onBeforeSendHeaders.addListener(
@@ -98,12 +145,24 @@ function start() {
 		getExtraInfoSpec('requestHeaders', chrome.webRequest.OnBeforeSendHeadersOptions),
 	);
 	chrome.webRequest.onHeadersReceived.addListener(
-		whenReady((details) => filterResponse(details, searchCookies)),
+		whenReady(onResponse),
 		{
 			urls: ['<all_urls>'],
 		},
 		getExtraInfoSpec('responseHeaders', chrome.webRequest.OnHeadersReceivedOptions),
 	);
+
+	for(let event of [
+		chrome.webRequest.onBeforeRedirect,
+		chrome.webRequest.onCompleted,
+		chrome.webRequest.onErrorOccurred,
+	]) {
+		event.addListener((details) => {
+			filtered.delete(details.requestId);
+		}, {
+			urls: ['<all_urls>'],
+		});
+	}
 
 	// Forget the private ID together with the last private window
 	if(!chrome.windows) {

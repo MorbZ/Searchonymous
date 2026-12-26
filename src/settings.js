@@ -4,6 +4,7 @@
 class Settings {
 	constructor() {
 		this.failed = false; // Whether the stored values couldn't be read
+		this.enabled = true;
 		this.s = new Map([
 			[
 				'allowNid',
@@ -44,10 +45,18 @@ class Settings {
 	// Update value and send a notification
 	update(name, value) {
 		this.set(name, value);
-		this.setStorage(name, value, () => {
-			// Send notification
-			chrome.runtime.sendMessage({action: 'settingsChanged'});
-		});
+		this.setStorage(name, value, () => this.notify());
+	}
+
+	// Turn the add-on on or off. This isn't synchronized, otherwise it would turn off the protection on
+	// other computers unnoticed.
+	setEnabled(enabled) {
+		this.enabled = enabled;
+		chrome.storage.local.set({enabled: enabled}, () => this.notify());
+	}
+
+	notify() {
+		chrome.runtime.sendMessage({action: 'settingsChanged'});
 	}
 
 	// Update storage. Callback is called after value has been stored.
@@ -90,7 +99,10 @@ class Settings {
 					this.setStorage(name, cookie.value);
 				}
 			}
-			callback();
+			chrome.storage.local.get('enabled', (items) => {
+				this.enabled = !items || items.enabled !== false;
+				callback();
+			});
 		});
 	}
 }

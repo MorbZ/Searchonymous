@@ -40,5 +40,17 @@
 	},
 	"optionsForget": {
 		"message": "Beim Schließen des Browsers vergessen"
+	},
+	"popupEnabled": {
+		"message": "Anonym suchen"
+	},
+	"popupDisabledHint": {
+		"message": "Google ordnet Suchen dem Konto zu, mit dem du angemeldet bist."
+	},
+	"popupOptions": {
+		"message": "Einstellungen"
+	},
+	"badgeDisabled": {
+		"message": "AUS"
 	}
 }
