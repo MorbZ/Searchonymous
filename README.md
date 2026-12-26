@@ -16,6 +16,17 @@ Please note that there are other means of tracking this add-on can't protect you
 
 **[Help translate Searchonymous](https://poeditor.com/join/project/wbV4rQtHoY)**
 
+## Alternative: Firefox Multi-Account Containers ##
+[Firefox Multi-Account Containers](https://addons.mozilla.org/firefox/addon/multi-account-containers/) by Mozilla can also keep your searches separate from your account: Always open Google Search in its own container and don't sign in there. A container has its own cookies and website storage, so the separation is even stricter than with Searchonymous.
+
+Searchonymous has other advantages:
+* **No setup:** All Google domains are covered. Containers have to be assigned to each address, e.g. `www.google.com` and `www.google.de`.
+* **Same tab:** You can search in any tab. A website that is assigned to a container is opened in a separate tab.
+* **Only searches are signed out:** Google Maps, for example, stays signed in, even though it uses the same address as the search.
+* **Private windows:** Searchonymous also works there if you allow it. Containers are not available in private windows.
+* **Forgets by default:** The ID for your searches is deleted when you close the browser. A container keeps its cookies.
+* **Saved AI answers:** AI Mode chats and AI Overviews can be saved on your computer and read without a connection to Google.
+
 ## Download ##
 * [Searchonymous for Firefox](https://addons.mozilla.org/firefox/addon/searchonymous/)
 * [Searchonymous for Chrome](https://chrome.google.com/webstore/detail/searchonymous/onhfdppooafpnnigbmnpnnjmbajggekc)
